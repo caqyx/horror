@@ -6,6 +6,20 @@
 <meta charset="utf-8">
 <title>Saint Lucy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Saint Lucy: a found-footage VHS horror game for one player or 4-player co-op, playable in your browser.">
+<meta property="og:title" content="Saint Lucy">
+<meta property="og:description" content="A found-footage VHS horror game for one player or 4-player co-op, playable in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://caqyx.github.io/horror/">
+<meta property="og:image" content="https://caqyx.github.io/horror/screenshots/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Saint Lucy: a creature crawls along the ceiling of a dark corridor, seen through a VHS camcorder HUD.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Saint Lucy">
+<meta name="twitter:description" content="A found-footage VHS horror game for one player or 4-player co-op, playable in your browser.">
+<meta name="twitter:image" content="https://caqyx.github.io/horror/screenshots/og.jpg">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap" media="print" onload="this.media='all'">
@@ -19,7 +33,7 @@
 #boot-rec i{color:#e02020;font-style:normal;animation:bootblink 1s steps(2,start) infinite}
 #boot-play{position:absolute;top:28px;right:34px;font-size:28px;letter-spacing:2px}
 #boot-title{font-size:44px;letter-spacing:6px;text-shadow:2px 0 rgba(255,0,0,.45),-2px 0 rgba(0,255,255,.35)}
-#boot-label{font-size:30px;letter-spacing:4px;margin:18px 0 14px;animation:bootblink 1.4s steps(2,start) infinite}
+#boot-label{font-size:30px;letter-spacing:4px;margin:18px 0 14px;animation:bootblink2 1.4s steps(2,start) infinite}
 #boot-bar{width:min(420px,76vw);height:16px;border:2px solid #d8d8d0;padding:2px}
 #boot-fill{height:100%;width:0;background:#d8d8d0;transition:width .2s linear}
 #boot-pct{font-size:26px;margin-top:10px;letter-spacing:3px}
@@ -27,13 +41,14 @@
 #boot-screen.err #boot-label{animation:none;color:#ff5040}
 #boot-screen.err #boot-err{visibility:visible}
 @keyframes bootblink{50%{opacity:.25}}
+@keyframes bootblink2{50%{opacity:.62}}   /* status text never fades below ~#8a8678 on the dark screen */
 </style>
 </head>
 <body>
 <div id="boot-screen" role="status" aria-live="polite">
   <div id="boot-rec"><i>&#9679;</i> REC</div><div id="boot-play">PLAY &#9654;</div>
   <div id="boot-title">SAINT LUCY</div>
-  <div id="boot-label">LOADING TAPE…</div>
+  <div id="boot-label">LOADING TAPE...</div>
   <div id="boot-bar"><div id="boot-fill"></div></div>
   <div id="boot-pct">0%</div>
   <div id="boot-err"></div>
@@ -89,6 +104,7 @@
   <div id="menu-main" class="panel">
     <h1 id="title" data-i18n="name.title">SAINT LUCY</h1>
     <div class="subtitle">tape found 14.10.2004</div>
+    <div id="touch-notice" role="alert" hidden></div>
     <button id="btn-continue" class="menu-btn hidden">Continue</button>
     <button id="btn-start" class="menu-btn">Start recording</button>
     <button id="btn-start-nointro" class="menu-btn small hidden">Start without intro</button>
@@ -124,21 +140,30 @@
 <div id="lobby" class="overlay-panel">
   <div class="panel">
     <h2 id="lobby-title">ROOM</h2>
-    <div id="lobby-code-label" class="mp-small">Room code</div>
-    <div class="lobby-code-row"><div id="lobby-code">------</div><button id="btn-lobby-copy" class="menu-btn small">Copy</button></div>
-    <div id="lobby-players"></div>
-    <div id="lobby-specs" class="mp-small"></div>
-    <div id="lobby-diff"><div id="lobby-diff-label" class="mp-small">Difficulty</div>
-      <button id="btn-lobby-diff" class="menu-btn small quality-btn hidden" type="button">&#9668; Normal &#9658;</button>
-      <div id="lobby-diff-ro" class="lobby-diff-ro hidden"></div>
-      <div id="lobby-diff-desc" class="mp-small"></div></div>
-    <div id="lobby-msg" class="mp-small"></div>
-    <div id="lobby-mic" class="mp-small"></div>
-    <button id="btn-lobby-mic" class="menu-btn small">Enable microphone</button>
-    <button id="btn-lobby-ready" class="menu-btn">I’m ready</button>
-    <button id="btn-lobby-start" class="menu-btn">Start game</button>
-    <button id="btn-lobby-start-nointro" class="menu-btn small hidden">Start without intro</button>
-    <button id="btn-lobby-leave" class="menu-btn small">Leave room</button>
+    <div class="lobby-cols">
+      <div class="lobby-col lobby-col-room">
+        <div id="lobby-code-label" class="mp-small">Room code</div>
+        <div class="lobby-code-row"><div id="lobby-code">------</div><button id="btn-lobby-copy" class="menu-btn small">Copy</button></div>
+        <div id="lobby-players"></div>
+        <div id="lobby-specs" class="mp-small"></div>
+      </div>
+      <div class="lobby-col lobby-col-opts">
+        <div id="lobby-diff"><div id="lobby-diff-label" class="mp-small">Difficulty</div>
+          <button id="btn-lobby-diff" class="menu-btn small quality-btn hidden" type="button">&#9668; Normal &#9658;</button>
+          <div id="lobby-diff-ro" class="lobby-diff-ro hidden"></div>
+          <div id="lobby-diff-desc" class="mp-small"></div></div>
+        <div id="lobby-scares" class="mp-small"></div>
+        <div id="lobby-msg" class="mp-small"></div>
+        <div id="lobby-mic" class="mp-small"></div>
+        <button id="btn-lobby-mic" class="menu-btn small">Enable microphone</button>
+        <div class="lobby-actions">
+          <button id="btn-lobby-ready" class="menu-btn">I’m ready</button>
+          <button id="btn-lobby-start" class="menu-btn">Start game</button>
+          <button id="btn-lobby-start-nointro" class="menu-btn small hidden">Start without intro</button>
+          <button id="btn-lobby-leave" class="menu-btn small">Leave room</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <div id="mp-status"></div>
@@ -154,6 +179,34 @@
     <button class="menu-btn back-btn">Back</button>
   </div>
 </div>
+<div id="photo-panel" class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+  <div class="panel fr-panel">
+    <h2 id="photo-title">PHOTOSENSITIVITY WARNING</h2>
+    <div id="photo-text" class="fr-text"></div>
+    <div id="photo-langs" class="fr-langs" role="group" aria-label="Language"><button type="button" class="fr-lang" data-lang="en" lang="en">English</button><button type="button" class="fr-lang" data-lang="pl" lang="pl">Polski</button><button type="button" class="fr-lang" data-lang="es" lang="es">Español</button><button type="button" class="fr-lang" data-lang="de" lang="de">Deutsch</button><button type="button" class="fr-lang" data-lang="fr" lang="fr">Français</button><button type="button" class="fr-lang" data-lang="it" lang="it">Italiano</button><button type="button" class="fr-lang" data-lang="pt" lang="pt">Português</button></div>
+    <div class="fr-btns">
+      <button id="btn-photo-continue" class="menu-btn fr-btn" type="button">Continue</button>
+      <button id="btn-photo-reduce" class="menu-btn fr-btn" type="button">Continue with fewer flashes</button>
+    </div>
+  </div>
+</div>
+<div id="calib-panel" class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="cal-title">
+  <div class="panel fr-panel">
+    <h2 id="cal-title">BRIGHTNESS CALIBRATION</h2>
+    <div id="cal-text" class="fr-text"></div>
+    <div id="cal-hint" class="cal-hint">Aim for the ring barely visible — don't go further.</div>
+    <div class="cal-row">
+      <div class="cal-item"><div class="cal-glyph cal-a" aria-hidden="true"></div><div id="cal-la" class="cal-cap">Barely visible</div></div>
+      <div class="cal-item"><div class="cal-glyph cal-b" aria-hidden="true"></div><div id="cal-lb" class="cal-cap">Invisible</div></div>
+    </div>
+    <label class="cal-slide"><span id="cal-lab">Brightness</span> <span id="cal-val"></span>
+      <input type="range" id="cal-slider" min="0.7" max="1.4" step="0.01"></label>
+    <div class="fr-btns">
+      <button id="btn-cal-done" class="menu-btn fr-btn" type="button">Done</button>
+      <button id="btn-cal-default" class="menu-btn fr-btn" type="button">Default</button>
+    </div>
+  </div>
+</div>
 <div id="ach-panel" class="overlay-panel">
   <div class="panel ach-box">
     <h2>ACHIEVEMENTS</h2>
@@ -164,11 +217,12 @@
 <div id="settings-panel" class="overlay-panel">
   <div class="panel">
     <h2>SETTINGS</h2>
+    <div class="set-cols">
+    <div class="set-col set-col-sliders">
     <label>Mouse sensitivity <span id="val-sens"></span>
       <input type="range" id="set-sens" min="0.2" max="3" step="0.05"></label>
     <label>Field of view (FOV) <span id="val-fov"></span>
       <input type="range" id="set-fov" min="60" max="100" step="1"></label>
-    <label class="check-row"><input type="checkbox" id="set-invert"> <span id="lab-invert">Invert mouse and stick Y</span></label>
     <label>Gamepad look sensitivity <span id="val-padsens"></span>
       <input type="range" id="set-padsens" min="0.3" max="3" step="0.05"></label>
     <label>Master volume <span id="val-vol"></span>
@@ -183,12 +237,22 @@
       <input type="range" id="set-vhs" min="0" max="1" step="0.01"></label>
     <label>Brightness <span id="val-bright"></span>
       <input type="range" id="set-bright" min="0.7" max="1.4" step="0.01"></label>
+    <button id="btn-calibrate" class="menu-btn small" type="button">Calibrate</button>
+    </div>
+    <div class="set-col set-col-misc">
+    <label class="check-row"><input type="checkbox" id="set-invert"> <span id="lab-invert">Invert mouse and stick Y</span></label>
+    <label class="check-row"><input type="checkbox" id="set-flash"> <span id="lab-flash">Reduce flashes</span></label>
     <label class="check-row"><input type="checkbox" id="set-reduce-voices"> <span id="lab-reduce-voices">Fewer voices (rarer moans and ghostly voices)</span></label>
     <div id="subsize-label" class="quality-label">Subtitle size</div>
     <button id="set-subsize" class="menu-btn quality-btn" type="button">&#9668; Medium &#9658;</button>
+    <div id="scares-label" class="quality-label">Scares</div>
+    <button id="set-scares" class="menu-btn quality-btn" type="button" aria-describedby="scares-note">&#9668; Normal &#9658;</button>
+    <div id="scares-note" class="mp-small" aria-live="polite"></div>
     <div id="quality-label" class="quality-label">Graphics <span id="val-quality"></span></div>
     <button id="set-quality" class="menu-btn quality-btn" type="button" aria-describedby="quality-note">◄ ►</button>
     <div id="quality-note"></div>
+    </div>
+    </div>
     <button class="menu-btn back-btn">Back</button>
   </div>
 </div>
@@ -226,6 +290,27 @@
     <button class="menu-btn back-btn">Back</button>
   </div>
 </div>
+<div id="admin-panel" class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+  <div class="panel admin-box">
+    <h2 id="admin-title">CONTROL PANEL</h2>
+    <div id="admin-code-view">
+      <label for="admin-code" id="admin-code-label">Enter the 8-digit code</label>
+      <input id="admin-code" type="password" inputmode="numeric" maxlength="8" autocomplete="off" spellcheck="false" aria-describedby="admin-code-msg">
+      <div id="admin-code-msg" class="mp-small" aria-live="polite"></div>
+      <div id="admin-digits"></div>
+      <div class="admin-row">
+        <button id="admin-ok" class="menu-btn admin-btn" type="button">OK</button>
+        <button id="admin-cancel" class="menu-btn admin-btn" type="button">Cancel</button>
+      </div>
+    </div>
+    <div id="admin-main-view" hidden>
+      <div id="admin-msg" class="mp-small" aria-live="polite"></div>
+      <button id="admin-close" class="menu-btn admin-btn" type="button">Close</button>
+      <div id="admin-body"></div>
+    </div>
+  </div>
+</div>
+<div id="assist-tag" hidden>ASSISTED</div>
 <div id="pause">
   <div class="panel">
     <h2>PAUSED</h2>
@@ -270,7 +355,7 @@
   // saved language: show the loading label in English right from the first paint (i18n.js takes over once it has loaded)
   // default language is English (no auto-detection); only a stored Polish choice switches the static label
   var bootEn = true, bootLg = 'en';
-  var BOOT_TXT = { en: ['SAINT LUCY', 'LOADING TAPE…'], pl: ['ŚWIĘTA ŁUCJA', 'ŁADOWANIE TAŚMY…'], es: ['SANTA LUCÍA', 'CARGANDO CINTA…'], de: ['SANKT LUCIA', 'BAND WIRD GELADEN…'], fr: ['SAINTE-LUCIE', 'CHARGEMENT DE LA CASSETTE…'], it: ['SANTA LUCIA', 'CARICAMENTO DEL NASTRO…'], pt: ['SANTA LUZIA', 'CARREGANDO A FITA…'] };
+  var BOOT_TXT = { en: ['SAINT LUCY', 'LOADING TAPE...'], pl: ['ŚWIĘTA ŁUCJA', 'ŁADOWANIE TAŚMY...'], es: ['SANTA LUCÍA', 'CARGANDO CINTA...'], de: ['SANKT LUCIA', 'BAND WIRD GELADEN...'], fr: ['SAINTE-LUCIE', 'CHARGEMENT DE LA CASSETTE...'], it: ['SANTA LUCIA', 'CARICAMENTO DEL NASTRO...'], pt: ['SANTA LUZIA', 'CARREGANDO A FITA...'] };
   try { var sl0 = window.localStorage.getItem('lucja_lang'); if (sl0 && BOOT_TXT.hasOwnProperty(sl0)) bootLg = sl0; } catch (e) { /* storage unavailable */ }
   bootEn = bootLg === 'en';
   document.documentElement.setAttribute('lang', bootLg);
@@ -318,10 +403,10 @@
     ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 10, 'cdn', 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu'],
     ['js/i18n.js', 1], ['js/lang/en.js', 1], ['js/lang/pl.js', 1], ['js/lang/es.js', 1], ['js/lang/de.js', 1], ['js/lang/fr.js', 1], ['js/lang/it.js', 1], ['js/lang/pt.js', 1], ['js/progress.js', 1], ['js/texdata.js', 30], ['js/textures.js', 4], ['js/fx.js', 1], ['js/atmos.js', 1],
     ['js/sounddata.js', 14], ['js/musicdata.js', 8, 'opt'], ['js/audio.js', 4], ['js/doorfx.js', 1], ['js/geo3d.js', 1, 'opt'], ['js/level.js', 4], ['js/avatar.js', 1],
-    ['js/player.js', 1], ['js/monster.js', 3], ['js/scares.js', 2], ['js/fear.js', 1], ['js/puzzles.js', 1], ['js/stats.js', 1, 'opt'], ['js/story.js', 2],
+    ['js/player.js', 1], ['js/outline.js', 1], ['js/monster.js', 3], ['js/scares.js', 2], ['js/fear.js', 1], ['js/psyche.js', 1, 'opt'], ['js/beats.js', 1, 'opt'], ['js/puzzles.js', 1], ['js/stats.js', 1, 'opt'], ['js/story.js', 2],
     ['js/sidequests.js', 1], ['js/archive.js', 2], ['js/intro.js', 3], ['js/flashboost.js', 1], ['js/spectator.js', 1],
     ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', 3, 'opt', 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o'],
-    ['js/net.js', 2], ['js/voice.js', 1], ['js/ui.js', 1], ['js/extras.js', 1, 'opt'], ['js/main.js', 1]
+    ['js/net.js', 2], ['js/voice.js', 1], ['js/ui.js', 1], ['js/extras.js', 1, 'opt'], ['js/admin.js', 1, 'opt'], ['js/main.js', 1]
   ];
   var total = 0, got = 0, i;
   for (i = 0; i < L.length; i++) total += L[i][1];
