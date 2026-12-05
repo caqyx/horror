@@ -110,6 +110,7 @@
     <button id="btn-start-nointro" class="menu-btn small hidden">Start without intro</button>
     <button id="btn-mp" class="menu-btn">Multiplayer</button>
     <button id="btn-achievements" class="menu-btn">Achievements</button>
+    <button id="btn-vr" class="menu-btn hidden">Enter VR</button>
     <button id="btn-settings" class="menu-btn">Settings</button>
     <button id="btn-controls" class="menu-btn">Controls</button>
     <div id="headphones">Play with headphones. In the dark.</div>
@@ -240,6 +241,13 @@
     <button id="btn-calibrate" class="menu-btn small" type="button">Calibrate</button>
     </div>
     <div class="set-col set-col-misc">
+    <div id="vr-settings" hidden>
+      <div id="vr-label" class="quality-label">VR</div>
+      <button id="set-vr-move" class="menu-btn quality-btn" type="button"></button>
+      <button id="set-vr-turn" class="menu-btn quality-btn" type="button"></button>
+      <button id="set-vr-vig" class="menu-btn quality-btn" type="button"></button>
+      <button id="set-vr-hand" class="menu-btn quality-btn" type="button"></button>
+    </div>
     <label class="check-row"><input type="checkbox" id="set-invert"> <span id="lab-invert">Invert mouse and stick Y</span></label>
     <label class="check-row"><input type="checkbox" id="set-flash"> <span id="lab-flash">Reduce flashes</span></label>
     <label class="check-row"><input type="checkbox" id="set-reduce-voices"> <span id="lab-reduce-voices">Fewer voices (rarer moans and ghostly voices)</span></label>
@@ -403,10 +411,10 @@
     ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 10, 'cdn', 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu'],
     ['js/i18n.js', 1], ['js/lang/en.js', 1], ['js/lang/pl.js', 1], ['js/lang/es.js', 1], ['js/lang/de.js', 1], ['js/lang/fr.js', 1], ['js/lang/it.js', 1], ['js/lang/pt.js', 1], ['js/progress.js', 1], ['js/texdata.js', 30], ['js/textures.js', 4], ['js/fx.js', 1], ['js/atmos.js', 1],
     ['js/sounddata.js', 14], ['js/musicdata.js', 8, 'opt'], ['js/audio.js', 4], ['js/doorfx.js', 1], ['js/geo3d.js', 1, 'opt'], ['js/level.js', 4], ['js/avatar.js', 1],
-    ['js/player.js', 1], ['js/outline.js', 1], ['js/monster.js', 3], ['js/scares.js', 2], ['js/fear.js', 1], ['js/psyche.js', 1, 'opt'], ['js/beats.js', 1, 'opt'], ['js/puzzles.js', 1], ['js/stats.js', 1, 'opt'], ['js/story.js', 2],
+    ['js/player.js', 1], ['js/xr.js', 1, 'opt'], ['js/outline.js', 1], ['js/monster.js', 3], ['js/scares.js', 2], ['js/fear.js', 1], ['js/psyche.js', 1, 'opt'], ['js/beats.js', 1, 'opt'], ['js/puzzles.js', 1], ['js/stats.js', 1, 'opt'], ['js/story.js', 2],
     ['js/sidequests.js', 1], ['js/archive.js', 2], ['js/intro.js', 3], ['js/flashboost.js', 1], ['js/spectator.js', 1],
     ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', 3, 'opt', 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o'],
-    ['js/net.js', 2], ['js/voice.js', 1], ['js/ui.js', 1], ['js/extras.js', 1, 'opt'], ['js/admin.js', 1, 'opt'], ['js/main.js', 1]
+    ['js/net.js', 2], ['js/voice.js', 1], ['js/ui.js', 1], ['js/xrui.js', 1, 'opt'], ['js/extras.js', 1, 'opt'], ['js/admin.js', 1, 'opt'], ['js/main.js', 1]
   ];
   var total = 0, got = 0, i;
   for (i = 0; i < L.length; i++) total += L[i][1];
