@@ -312,8 +312,14 @@
       </div>
     </div>
     <div id="admin-main-view" hidden>
-      <div id="admin-msg" class="mp-small" aria-live="polite"></div>
-      <button id="admin-close" class="menu-btn admin-btn" type="button">Close</button>
+      <div id="admin-sticky">
+        <div id="admin-top">
+          <div id="admin-target" aria-live="polite"></div>
+          <button id="admin-close" class="menu-btn admin-btn" type="button">Close</button>
+        </div>
+        <div id="admin-picker" role="radiogroup"></div>
+        <div id="admin-msg" class="mp-small" aria-live="polite"></div>
+      </div>
       <div id="admin-body"></div>
     </div>
   </div>
